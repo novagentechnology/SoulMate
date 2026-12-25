@@ -6,8 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class SoulMateBackendApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(SoulMateBackendApplication.class, args);
-	}
-
+  public static void main(String[] args) {
+    SpringApplication.run(SoulMateBackendApplication.class, args);
+  }
 }

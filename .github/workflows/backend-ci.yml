@@ -1,0 +1,103 @@
+name: Backend CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect Backend Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Evaluate changed paths
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || { echo "backend=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD || true)
+          fi
+          if [ -z "$CHANGED" ]; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if echo "$CHANGED" | grep -qE '^(services/backend/|\.github/workflows/backend-ci\.yml|contracts/)'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  backend-verify:
+    name: Backend Build & Quality
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Eclipse Temurin JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: services/backend/pom.xml
+
+      - name: Run Maven Wrapper clean verify
+        run: ./mvnw -B clean verify
+
+  backend-ci-gate:
+    name: Backend CI Gate
+    needs: [changes, backend-verify]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Evaluate Backend CI Gate
+        run: |
+          if [ "${{ needs.changes.result }}" != "success" ]; then
+            echo "Change detection failed or was cancelled."
+            exit 1
+          fi
+          if [ "${{ needs.changes.outputs.backend }}" = "true" ]; then
+            if [ "${{ needs.backend-verify.result }}" != "success" ]; then
+              echo "Backend validation failed, was skipped, or was cancelled."
+              exit 1
+            fi
+          else
+            if [ "${{ needs.backend-verify.result }}" != "skipped" ]; then
+              echo "Unexpected backend-verify state: ${{ needs.backend-verify.result }}"
+              exit 1
+            fi
+            echo "No backend-relevant changes detected; backend-verify cleanly skipped."
+          fi

@@ -19,17 +19,20 @@ const VARIANT_CONFIG: Record<
   AppVariant,
   {
     readonly name: string;
+    readonly slug: string;
     readonly androidPackage: string;
     readonly scheme: string;
   }
 > = {
   development: {
     name: 'SoulMate Dev',
+    slug: 'soulmate-dev',
     androidPackage: 'com.novagentechnology.soulmate.dev',
     scheme: 'soulmate-dev',
   },
   production: {
     name: 'SoulMate',
+    slug: 'soulmate',
     androidPackage: 'com.novagentechnology.soulmate',
     scheme: 'soulmate',
   },
@@ -38,8 +41,11 @@ const VARIANT_CONFIG: Record<
 /**
  * SoulMate Mobile — Typed Expo Development Build Configuration (CNG).
  *
- * Build-time variant selection uses `APP_VARIANT` (defaults to `development`;
- * production requires explicit `APP_VARIANT=production`; unknown values throw).
+ * Build-time variant selection uses `APP_VARIANT` (defaults to `development`
+ * for local development; production requires explicit `APP_VARIANT=production`;
+ * unknown values throw). The validated variant is embedded into `extra.appVariant`
+ * as the single authoritative runtime variant source.
+ *
  * Never read or embed secrets, Firebase credentials, or signing passwords here.
  */
 export default ({ config }: ConfigContext): ExpoConfig => {
@@ -49,7 +55,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   return {
     ...config,
     name: variantSettings.name,
-    slug: 'soulmate',
+    slug: variantSettings.slug,
     version: '0.1.0',
     scheme: variantSettings.scheme,
     orientation: 'portrait',

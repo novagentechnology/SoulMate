@@ -1,29 +1,19 @@
 import React from 'react';
-import {
-  Platform,
-  SafeAreaView,
-  ScrollView,
-  StatusBar as NativeStatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import { mobileConfig } from '../core/config/env';
-import { ThemeProvider, useTheme } from '../design-system';
+import { useTheme } from '../design-system';
+import { AppContainer } from './AppContainer';
 
 function WelcomeScreen(): React.JSX.Element {
   const { colors, isDark, layout, typography } = useTheme();
 
-  const androidTopInset = Platform.OS === 'android' ? (NativeStatusBar.currentHeight ?? 0) : 0;
-
   return (
     <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: colors.surface.canvas, paddingTop: androidTopInset },
-      ]}
+      edges={['top', 'right', 'bottom', 'left']}
+      style={[styles.safeArea, { backgroundColor: colors.surface.canvas }]}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <ScrollView
@@ -100,9 +90,9 @@ function WelcomeScreen(): React.JSX.Element {
 
 export default function App(): React.JSX.Element {
   return (
-    <ThemeProvider>
+    <AppContainer>
       <WelcomeScreen />
-    </ThemeProvider>
+    </AppContainer>
   );
 }
 

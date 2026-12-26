@@ -14,7 +14,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,mjs}\" \"plugins/**/*.{js,mjs}\" \"scripts/**/*.mjs\" app.config.ts eslint.config.js jest.config.js",
     "typecheck": "tsc --noEmit",
     "test:unit": "jest",
-    "test:security": "node --test src/core/config/env.security.test.mjs plugins/withSoulMateAndroidSecurity.test.mjs",
+    "test:security": "node --test src/core/config/env.security.test.mjs plugins/withSoulMateAndroidSecurity.test.mjs plugins/withSoulMateCmakeObjectPathMax.test.mjs",
     "test": "npm run test:unit && npm run test:security",
     "quality": "npm run lint && npm run format:check && npm run typecheck && npm test",
     "doctor": "npx expo-doctor"
@@ -26,7 +26,8 @@
     "expo-dev-client": "~58.0.23",
     "expo-status-bar": "~58.0.6",
     "react": "19.3.0",
-    "react-native": "0.88.2"
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1"
   },
   "devDependencies": {
     "@testing-library/react-native": "^14.1.1",

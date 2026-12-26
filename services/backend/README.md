@@ -2,42 +2,36 @@
 
 Enterprise Spring Boot backend for **SoulMate** (NovaGen Technology).
 
-## Technology Baseline (BE-01)
+## Technology Baseline (`BE-01` + `BE-02`)
 - **Java:** Eclipse Temurin JDK `21` LTS
 - **Spring Boot:** `4.2.1`
-- **Build Tool:** Maven Wrapper (`./mvnw` / `.\mvnw.cmd`) — no global Maven installation required
-- **Dependencies:** `spring-boot-starter-webmvc`, `spring-boot-starter-actuator`, `spring-boot-starter-webmvc-test`, `spring-boot-starter-actuator-test`
+- **Build Tool:** Maven Wrapper (`./mvnw` / `.\mvnw.cmd`) — no global Maven required
+- **Code Formatting:** Spotless Maven Plugin `2.44.3` (`google-java-format` `1.25.2`)
+- **Static Analysis:** Maven Checkstyle Plugin `3.6.0` (`checkstyle` `10.21.4`, `config/checkstyle/checkstyle.xml`)
 
-## Local Development Setup
+## Local Quality & Build Commands
 
-Set `JAVA_HOME` in your shell or IDE to your local Eclipse Temurin 21 JDK installation before running Maven Wrapper commands.
+Set `JAVA_HOME` to your local Eclipse Temurin 21 JDK installation.
 
-### Build & Test
-- **Windows:**
-  ```powershell
-  .\mvnw.cmd --version
-  .\mvnw.cmd clean verify
-  ```
-- **Linux / macOS:**
-  ```bash
-  ./mvnw --version
-  ./mvnw clean verify
-  ```
+### Formatting (Spotless)
+- **Apply formatting (Windows / Linux):** `.\mvnw.cmd spotless:apply` / `./mvnw spotless:apply`
+- **Check formatting (Windows / Linux):** `.\mvnw.cmd spotless:check` / `./mvnw spotless:check`
+
+### Checkstyle
+- **Check style (Windows / Linux):** `.\mvnw.cmd checkstyle:check` / `./mvnw checkstyle:check`
+
+### Full Verification (`clean verify`)
+- **Windows:** `.\mvnw.cmd -B clean verify`
+- **Linux / macOS:** `./mvnw -B clean verify`
+  *(Runs compilation, JUnit 5 tests, `spotless:check`, `checkstyle:check`, and JAR packaging.)*
 
 ### Run Locally
 - **Windows:** `.\mvnw.cmd spring-boot:run`
 - **Linux / macOS:** `./mvnw spring-boot:run`
+- **Health Endpoint:** `GET http://127.0.0.1:8080/actuator/health` -> `200 OK` `{"status":"UP"}`
 
-### Health Endpoint
-- `GET http://127.0.0.1:8080/actuator/health` -> `200 OK` `{"status":"UP"}`
-- `management.endpoint.health.show-details=never` (no sensitive environment/config endpoints exposed).
-
-## Environment Variables
-| Variable | Default | Description |
-| :--- | :--- | :--- |
-| `SERVER_PORT` | `8080` | HTTP server port |
-| `SERVER_ADDRESS` | `127.0.0.1` | Bind address (loopback default for local dev) |
-
-## Known Limitations & Excluded Scope (BE-01)
-- Unauthenticated bootstrap only; **not** production-ready or safe for public deployment.
-- Deferred to dedicated PRs: Docker Compose (`BE-04`), MongoDB, Redis, Spring Security/JWT, OTP, WebSocket/STOMP, S3 media, WebRTC, E2EE, and CI (`BE-02`).
+## CI Workflow (`.github/workflows/backend-ci.yml`)
+- **Triggers:** `pull_request` and `push` on `dev` and `main`, plus `workflow_dispatch`.
+- **Changed-Path Detection:** Runs `backend-verify` only when `services/backend/**`, `.github/workflows/backend-ci.yml`, or `contracts/**` change (conservative fallback to `true` if diff cannot be determined).
+- **Required Check Name:** `Backend CI Gate` (always-reporting aggregation job; passes when backend changes pass `clean verify` or when non-backend PRs cleanly skip `backend-verify`; fails on any build/test/change-detection failure).
+- **Branch Protection Recommendation:** Configure `Backend CI Gate` as a required status check on `dev` and `main` with `contents: read` least-privilege permissions.

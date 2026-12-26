@@ -8,6 +8,12 @@ Enterprise Spring Boot backend for **SoulMate** (NovaGen Technology).
 - **Build Tool:** Maven Wrapper (`./mvnw` / `.\mvnw.cmd`) — no global Maven required
 - **Code Formatting:** Spotless Maven Plugin `2.44.3` (`google-java-format` `1.25.2`)
 - **Static Analysis:** Maven Checkstyle Plugin `3.6.0` (`checkstyle` `10.21.4`, `config/checkstyle/checkstyle.xml`)
+- **Architecture Enforcement:** ArchUnit JUnit 5 `1.4.0` (`test` scope, `ModularArchitectureTest`)
+
+## Modular Monolith Architecture (`BE-03`)
+- **Base Package:** `com.novagentechnology.soulmate` (`SoulMateBackendApplication` resides here).
+- **Enforced Rules:** Feature-module slices must be cycle-free; `..domain..` must not depend on `..infrastructure..` or `org.springframework..`.
+- **Negative Fixture:** `ModularArchitectureTest#negativeFixtureDetectsModuleCycle` verifies ArchUnit fails on deliberate cycles.
 
 ## Local Quality & Build Commands
 

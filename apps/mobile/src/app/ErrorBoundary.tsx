@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../core/i18n';
 import { DARK_COLORS, LAYOUT, TYPOGRAPHY } from '../design-system/tokens';
 
 export interface ErrorBoundaryProps {
@@ -42,7 +43,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
       return this.props.children;
     }
 
-    const title = this.props.fallbackTitle ?? 'Something went wrong';
+    const title = this.props.fallbackTitle ?? t('error.genericTitle');
 
     return (
       <View
@@ -57,11 +58,11 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           {title}
         </Text>
         <Text style={[TYPOGRAPHY.body, styles.centered, { color: DARK_COLORS.text.muted }]}>
-          Please try again. If this keeps happening, restart SoulMate.
+          {t('error.genericBody')}
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Try again"
+          accessibilityLabel={t('common.tryAgain')}
           onPress={this.handleRetry}
           style={({ pressed }) => [
             styles.button,
@@ -75,7 +76,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
           ]}
         >
           <Text style={[TYPOGRAPHY.bodyStrong, { color: DARK_COLORS.text.onPrimaryFill }]}>
-            Try again
+            {t('common.tryAgain')}
           </Text>
         </Pressable>
       </View>

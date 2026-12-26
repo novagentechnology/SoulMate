@@ -14,6 +14,23 @@ jest.mock('expo-constants', () => ({
   },
 }));
 
+jest.mock('react-native-safe-area-context', () => {
+  const actual = jest.requireActual('react-native-safe-area-context');
+  return {
+    ...actual,
+    SafeAreaProvider: ({ children }: { children: React.ReactNode }) => (
+      <actual.SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 390, height: 844 },
+          insets: { top: 24, left: 0, right: 0, bottom: 16 },
+        }}
+      >
+        {children}
+      </actual.SafeAreaProvider>
+    ),
+  };
+});
+
 describe('App welcome screen', () => {
   it('renders SoulMate brand identity, tagline, and authoritative variant', async () => {
     await render(<App />);

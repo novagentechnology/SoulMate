@@ -69,7 +69,23 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       },
       predictiveBackGestureEnabled: false,
     },
-    plugins: ['expo-dev-client'],
+    plugins: [
+      'expo-dev-client',
+      [
+        'expo-build-properties',
+        {
+          android: {
+            compileSdkVersion: 37,
+            targetSdkVersion: 36,
+            minSdkVersion: 24,
+            buildToolsVersion: '37.0.0',
+            cmakeVersion: '3.30.5',
+            usesCleartextTraffic: false,
+          },
+        },
+      ],
+      './plugins/withSoulMateAndroidSecurity.js',
+    ],
     extra: {
       appVariant: variant,
     },

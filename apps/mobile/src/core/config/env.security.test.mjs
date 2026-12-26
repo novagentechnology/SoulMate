@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
@@ -195,5 +196,35 @@ test('SEC-ENV-17: Invalid build-time APP_VARIANT fails explicitly via Expo confi
       assert.match(output, /Invalid APP_VARIANT "invalid_variant"/);
       return true;
     }
+  );
+});
+
+test('SEC-ENV-18: Runtime env.ts loader wiring binds Constants.expoConfig.extra.appVariant with no EXPO_PUBLIC_APP_VARIANT read', () => {
+  const envSourcePath = path.resolve(import.meta.dirname, 'env.ts');
+  const envSource = fs.readFileSync(envSourcePath, 'utf8');
+
+  // Verify env.ts imports expo-constants and reads extra.appVariant, never EXPO_PUBLIC_APP_VARIANT
+  assert.match(envSource, /import Constants from 'expo-constants';/);
+  assert.match(envSource, /constantsObj\.expoConfig\?\.extra\?\.appVariant/);
+  assert.match(envSource, /loadMobileConfigFromConstants\(\s*Constants,\s*process\.env\s*\)/);
+  assert.ok(!envSource.includes('EXPO_PUBLIC_APP_VARIANT'));
+
+  // Execute actual generated public Expo config for production and verify wiring enforces HTTPS/WSS
+  const mobileRoot = path.resolve(import.meta.dirname, '../../..');
+  const expoCli = path.join(mobileRoot, 'node_modules', 'expo', 'bin', 'cli');
+  const prodJson = execFileSync(process.execPath, [expoCli, 'config', '--type', 'public', '--json'], {
+    cwd: mobileRoot,
+    env: { ...process.env, APP_VARIANT: 'production', EXPO_NO_TELEMETRY: '1' },
+    encoding: 'utf8',
+  });
+  const prodExpoConfig = JSON.parse(prodJson);
+  assert.equal(prodExpoConfig.extra?.appVariant, 'production');
+  assert.throws(
+    () =>
+      loadMobileConfig(prodExpoConfig.extra?.appVariant, {
+        EXPO_PUBLIC_APP_VARIANT: 'development',
+        EXPO_PUBLIC_API_BASE_URL: 'http://api.soulmate.example/api/v1',
+      }),
+    /must use one of \[https:\]/
   );
 });

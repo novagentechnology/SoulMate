@@ -1,6 +1,6 @@
 # SoulMate Mobile (`apps/mobile`)
 
-> **Scope Notice (`MOB-001`):** This package contains the **initial mobile application bootstrap only** (Expo SDK 58 Development Build configuration, authoritative development/production app variants, strict TypeScript setup, fail-closed runtime endpoint validation, and a minimal accessible welcome screen). Native Android build configuration (`expo-build-properties`, CMake plugin, Android security config plugin, low-memory Gradle scripts, and the first full Android APK build) is intentionally deferred to **`MOB-002`**.
+> **Scope Notice (`MOB-001` + `MOB-002`):** This package contains the mobile application bootstrap (Expo SDK 58 Development Builds, authoritative development/production variants, strict TypeScript, fail-closed runtime endpoint validation) and the Android native/security toolchain foundation (`expo-build-properties`, CMake `3.30.5` pin, Android backup/data-extraction exclusions, debug/release network security separation, and portable low-memory Gradle build scripts). Mobile CI/linting/Jest (`MOB-003`), navigation (`MOB-004`), and full UI/feature modules remain in subsequent PRs.
 
 ---
 
@@ -10,7 +10,8 @@
 | :--- | :--- |
 | **Framework** | Expo SDK `58.1.5` (**Development Builds / CNG** — **Expo Go is NOT the native baseline**) |
 | **Core Runtime** | React `19.3.0` + React Native `0.88.2` (New Architecture + Hermes + Android Edge-to-Edge; zero RC/preview direct deps) |
-| **Expo Modules** | `expo-constants@~58.0.16`, `expo-dev-client@~58.0.23`, `expo-status-bar@~58.0.6` |
+| **Expo Modules** | `expo-build-properties@~58.0.12`, `expo-constants@~58.0.16`, `expo-dev-client@~58.0.23`, `expo-status-bar@~58.0.6` |
+| **Android Native** | `compileSdk 37`, `targetSdk 36`, `minSdk 24`, `buildTools 37.0.0`, `CMake 3.30.5`, NDK `27.1.12297006` |
 | **Language** | TypeScript `~6.0.3` (`@types/react@~19.3.0`, `strict: true`) |
 | **Node.js / npm** | Node.js `24.18.0` LTS / npm `11.16.0` |
 | **Project-Scoped Java** | Eclipse Temurin JDK `17` *(configured per-shell; never hardcode machine-specific paths in repo)* |
@@ -26,7 +27,7 @@ Build-time variant selection is controlled exclusively by **`APP_VARIANT`** in `
 | **Development** *(default)* | `development` (or unset) | `SoulMate Dev` | `soulmate-dev` | `com.novagentechnology.soulmate.dev` | `soulmate-dev` | `development` |
 | **Production** *(explicit)* | `production` | `SoulMate` | `soulmate` | `com.novagentechnology.soulmate` | `soulmate` | `production` |
 
-*Note: Application IDs are founder-authorized local identifiers and have not been registered with Google Play, Firebase, or external services. JavaScript-level URL validation is defense-in-depth and does not replace native Android `network_security_config.xml` (deferred to `MOB-002`).*
+*Note: Application IDs are founder-authorized local identifiers and have not been registered with Google Play, Firebase, or external services. JavaScript-level URL validation complements—and does not replace—native Android `network_security_config.xml` configured in `plugins/withSoulMateAndroidSecurity.js`.*
 
 ---
 
@@ -37,7 +38,7 @@ cd apps/mobile
 cp .env.example .env.local                  # Optional local runtime overrides (gitignored)
 npm ci --no-audit --no-fund                 # Deterministic install from committed package-lock.json
 npm run typecheck                           # Strict TypeScript check (`tsc --noEmit`)
-npm run test:security                       # 17 security regression tests (SEC-ENV-01..SEC-ENV-17)
+npm run test:security                       # Security regression suite (env + Android security config plugin)
 npx expo install --check                    # Verify Expo SDK 58 dependency compatibility
 npm run doctor                              # Run expo-doctor health checks
 npx expo config --type public --json        # Inspect resolved variant configuration
@@ -59,12 +60,22 @@ npx expo prebuild --platform android --clean --no-install
 # PowerShell: $env:APP_VARIANT="production"; npx expo prebuild --platform android --clean --no-install
 ```
 
-### Project-Scoped Java Configuration (Portable)
-Do not modify global `JAVA_HOME`. Configure Eclipse Temurin JDK 17 per shell session when running Android Gradle tasks in `MOB-002+`:
+### Android Native Security Baseline (`plugins/withSoulMateAndroidSecurity.js`)
+Generated reproducibly during every CNG `prebuild` (no manual edits to `android/`):
+- **Backup & Data Extraction Exclusions:** `android:allowBackup="false"`, legacy `fullBackupContent` (`@xml/soulmate_backup_rules`), and Android 12+ `dataExtractionRules` (`@xml/soulmate_data_extraction_rules`) excluding `root`, `file`, `database`, `sharedpref`, and `external` from both cloud backup and device transfer.
+- **Release Network Security (`app/src/main/res/xml/network_security_config.xml`):** `cleartextTrafficPermitted="false"`, trusts `system` CAs only, zero `<debug-overrides>`, zero cleartext exceptions.
+- **Debug-Only Connectivity (`app/src/debug/res/xml/network_security_config.xml`):** Overrides `src/main` strictly for Gradle `debug` builds to allow Metro/local API cleartext on loopback/emulator hosts (`localhost`, `127.0.0.1`, `10.0.2.2`, `10.0.3.2`) and `<debug-overrides>` user CAs. Never shipped in release APKs/AABs.
+
+### Portable Low-Memory Gradle Builds & Windows Short-Path Mitigation
+Do not modify global `JAVA_HOME` or hardcode local ABI restrictions in `gradle.properties`. Use the portable wrapper script (`scripts/android-build.mjs`), which defaults to `--max-workers=2`, `-Xmx2048m`, and `--no-daemon`:
 ```powershell
-$env:JAVA_HOME = "<TEMURIN_17_HOME>"
-$env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
+$env:SOULMATE_ANDROID_JAVA_HOME = "<TEMURIN_17_HOME>"
+npm run prebuild:android
+npm run android:build:arm64     # Single-ABI arm64-v8a debug APK for physical devices
+npm run android:build:emulator  # Single-ABI x86_64 debug APK for x86_64 emulators
+node scripts/android-build.mjs --profile=universal --task=assembleDebug  # Multi-ABI (CI/release)
 ```
+- **Windows Path-Length Mitigation:** Android SDK's bundled Ninja `1.10.2` can hit 260-char `Stat()` path limits on deep C++ native modules (e.g. `react-native-safe-area-context` in `MOB-004+`). If Ninja reports path-length errors on Windows, mount a short drive alias (e.g. `subst S: C:\Users\<user>\Desktop\SoulMate`) or use a short worktree path (e.g. `C:\sm`).
 
 ---
 
@@ -75,8 +86,6 @@ $env:PATH = "$env:JAVA_HOME\bin;$env:PATH"
 
 ---
 
-## 6. Deferred to `MOB-002` & Subsequent PRs
-- **`MOB-002`:** `expo-build-properties`, CMake config plugin, Android security config plugin (`allowBackup="false"`, Android 12+ `dataExtractionRules`, release `network_security_config.xml`), low-memory local Gradle build scripts, first mandatory full Android APK build, and physical-device installation verification.
+## 6. Deferred to `MOB-003` & Subsequent PRs
 - **`MOB-003`:** ESLint, Prettier, Jest + RNTL, and GitHub Actions `mobile-ci`.
-- **`MOB-004+`:** Navigation, WCAG design system, authentication/OTP, chat, contacts, groups, WebRTC, FCM, E2EE, SQLite/SQLCipher, and AI assistant.
-- *Full Android APK build and on-device runtime installation are intentionally deferred to `MOB-002` and are not claimed as `MOB-001` gates.*
+- **`MOB-004+`:** Navigation (`react-native-safe-area-context`), WCAG design system, authentication/OTP, chat, contacts, groups, WebRTC, FCM, E2EE, SQLite/SQLCipher, and AI assistant.

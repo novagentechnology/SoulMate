@@ -78,7 +78,7 @@ npm run android:build:arm64     # Single-ABI arm64-v8a debug APK for physical de
 npm run android:build:emulator  # Single-ABI x86_64 debug APK for x86_64 emulators
 node scripts/android-build.mjs --profile=universal --task=assembleDebug  # Multi-ABI (CI/release)
 ```
-- **Windows Path-Length Mitigation:** Android SDK's bundled Ninja `1.10.2` can hit 260-char `Stat()` path limits on deep C++ native modules (e.g. `react-native-safe-area-context` in `MOB-004+`). If Ninja reports path-length errors on Windows, mount a short drive alias (e.g. `subst S: C:\Users\<user>\Desktop\SoulMate`) or use a short worktree path (e.g. `C:\sm`).
+- **Windows Path-Length Mitigation:** Android SDK's bundled Ninja `1.10.2` hits 260-char `Stat()` path limits on deep C++ native modules (reproduced on `react-native-safe-area-context` at 265 chars). `plugins/withSoulMateCmakeObjectPathMax.js` injects `-DCMAKE_OBJECT_PATH_MAX=200` reproducibly during CNG `prebuild` so CMake hashes long object paths automatically without patching SDK executables or relocating the repo. (Note: cross-drive `subst S:` fails Gradle's root relativization against `C:\` and should not be used.)
 
 ---
 

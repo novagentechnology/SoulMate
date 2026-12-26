@@ -102,7 +102,7 @@ function buildGradleInvocation(options, env) {
 function warnIfLongWindowsPath(targetDir) {
   if (process.platform === 'win32' && targetDir.length > 90) {
     console.warn(
-      `[SoulMate] Warning: Android build path length (${targetDir.length} chars) may approach Windows Ninja 1.10.2 260-char path limits for deep C++ modules. Consider a short worktree or subst drive (e.g. subst S: <repo-root>) if Ninja reports path errors.`
+      `[SoulMate] Warning: Android build path length (${targetDir.length} chars) may approach Windows Ninja 1.10.2 260-char path limits for deep C++ modules. Ensure withSoulMateCmakeObjectPathMax.js is enabled (sets -DCMAKE_OBJECT_PATH_MAX=200) or use a short same-drive directory (avoid cross-drive subst).`
     );
   }
 }

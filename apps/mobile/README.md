@@ -1,6 +1,6 @@
 # SoulMate Mobile (`apps/mobile`)
 
-> **Scope Notice (`MOB-001` + `MOB-002`):** This package contains the mobile application bootstrap (Expo SDK 58 Development Builds, authoritative development/production variants, strict TypeScript, fail-closed runtime endpoint validation) and the Android native/security toolchain foundation (`expo-build-properties`, CMake `3.30.5` pin, Android backup/data-extraction exclusions, debug/release network security separation, and portable low-memory Gradle build scripts). Mobile CI/linting/Jest (`MOB-003`), navigation (`MOB-004`), and full UI/feature modules remain in subsequent PRs.
+> **Scope Notice (`MOB-001` – `MOB-003`):** This package contains the mobile application bootstrap (Expo SDK 58 Development Builds, authoritative development/production variants, strict TypeScript, fail-closed runtime endpoint validation), the Android native/security toolchain foundation (`expo-build-properties`, CMake `3.30.5` pin, Android backup/data-extraction exclusions, debug/release network security separation, portable low-memory Gradle scripts), and the code-quality + CI foundation (ESLint 9 flat config, Prettier, Jest + React Native Testing Library, and `.github/workflows/mobile-ci.yml`). Navigation (`MOB-004`), design tokens (`MOB-005`), and feature modules remain in subsequent PRs.
 
 ---
 
@@ -37,8 +37,11 @@ Build-time variant selection is controlled exclusively by **`APP_VARIANT`** in `
 cd apps/mobile
 cp .env.example .env.local                  # Optional local runtime overrides (gitignored)
 npm ci --no-audit --no-fund                 # Deterministic install from committed package-lock.json
+npm run quality                             # Full quality gate: lint + format:check + typecheck + test
+npm run lint                                # ESLint 9 flat config (eslint-config-expo + prettier)
+npm run format:check                        # Prettier formatting check
 npm run typecheck                           # Strict TypeScript check (`tsc --noEmit`)
-npm run test:security                       # Security regression suite (env + Android security config plugin)
+npm test                                    # Jest + RNTL unit tests AND Node security regression suite
 npx expo install --check                    # Verify Expo SDK 58 dependency compatibility
 npm run doctor                              # Run expo-doctor health checks
 npx expo config --type public --json        # Inspect resolved variant configuration
@@ -86,6 +89,6 @@ node scripts/android-build.mjs --profile=universal --task=assembleDebug  # Multi
 
 ---
 
-## 6. Deferred to `MOB-003` & Subsequent PRs
-- **`MOB-003`:** ESLint, Prettier, Jest + RNTL, and GitHub Actions `mobile-ci`.
-- **`MOB-004+`:** Navigation (`react-native-safe-area-context`), WCAG design system, authentication/OTP, chat, contacts, groups, WebRTC, FCM, E2EE, SQLite/SQLCipher, and AI assistant.
+## 6. Mobile CI & Deferred PRs
+- **Mobile CI (`.github/workflows/mobile-ci.yml`):** Least-privilege (`contents: read`) workflow with path detection (`apps/mobile/**`, `.github/workflows/mobile-ci.yml`, `contracts/**`), running clean `npm ci`, `lint`, `format:check`, `typecheck`, `npm test`, `expo install --check`, and Android Hermes export, guarded by an always-reporting `Mobile CI Gate` job (cleanly skips on backend-only PRs and propagates failures).
+- **`MOB-004+`:** Safe-area & navigation (`react-native-safe-area-context`), WCAG design system (`MOB-005`), authentication/OTP, chat, contacts, groups, WebRTC, FCM, E2EE, SQLite/SQLCipher, and AI assistant.

@@ -45,21 +45,14 @@ export default function App(): React.JSX.Element {
   const isDark = colorScheme !== 'light';
   const colors = isDark ? PALETTE.dark : PALETTE.light;
 
-  const androidTopInset =
-    Platform.OS === 'android' ? (NativeStatusBar.currentHeight ?? 0) : 0;
+  const androidTopInset = Platform.OS === 'android' ? (NativeStatusBar.currentHeight ?? 0) : 0;
 
   return (
     <SafeAreaView
-      style={[
-        styles.safeArea,
-        { backgroundColor: colors.canvas, paddingTop: androidTopInset },
-      ]}
+      style={[styles.safeArea, { backgroundColor: colors.canvas, paddingTop: androidTopInset }]}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        keyboardShouldPersistTaps="handled"
-      >
+      <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
         <View style={styles.hero}>
           <View
             accessible
@@ -67,21 +60,14 @@ export default function App(): React.JSX.Element {
             accessibilityLabel="SoulMate emblem"
             style={[styles.badge, { backgroundColor: colors.primaryFill }]}
           >
-            <Text style={[styles.badgeLetter, { color: colors.onPrimary }]}>
-              SM
-            </Text>
+            <Text style={[styles.badgeLetter, { color: colors.onPrimary }]}>SM</Text>
           </View>
 
-          <Text
-            accessibilityRole="header"
-            style={[styles.title, { color: colors.textPrimary }]}
-          >
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
             SoulMate
           </Text>
 
-          <Text style={[styles.tagline, { color: colors.accentText }]}>
-            Beyond Messages.
-          </Text>
+          <Text style={[styles.tagline, { color: colors.accentText }]}>Beyond Messages.</Text>
 
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
             Privacy-first real-time communication by NovaGen Technology.

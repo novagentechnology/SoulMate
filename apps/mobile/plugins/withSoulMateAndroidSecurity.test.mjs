@@ -86,7 +86,15 @@ test('SEC-AND-04: XML resource generation is idempotent across repeated runs', (
         'utf8'
       ),
       extraction: fs.readFileSync(
-        path.join(tempRoot, 'app', 'src', 'main', 'res', 'xml', 'soulmate_data_extraction_rules.xml'),
+        path.join(
+          tempRoot,
+          'app',
+          'src',
+          'main',
+          'res',
+          'xml',
+          'soulmate_data_extraction_rules.xml'
+        ),
         'utf8'
       ),
     };
@@ -106,7 +114,15 @@ test('SEC-AND-04: XML resource generation is idempotent across repeated runs', (
         'utf8'
       ),
       extraction: fs.readFileSync(
-        path.join(tempRoot, 'app', 'src', 'main', 'res', 'xml', 'soulmate_data_extraction_rules.xml'),
+        path.join(
+          tempRoot,
+          'app',
+          'src',
+          'main',
+          'res',
+          'xml',
+          'soulmate_data_extraction_rules.xml'
+        ),
         'utf8'
       ),
     };
@@ -127,11 +143,26 @@ test('SEC-AND-05: release network_security_config denies cleartext and trusts sy
 });
 
 test('SEC-AND-06: debug network_security_config restricts cleartext to local dev hosts only', () => {
-  assert.match(DEBUG_NETWORK_SECURITY_CONFIG_XML, /<base-config cleartextTrafficPermitted="false">/);
-  assert.match(DEBUG_NETWORK_SECURITY_CONFIG_XML, /<domain includeSubdomains="false">localhost<\/domain>/);
-  assert.match(DEBUG_NETWORK_SECURITY_CONFIG_XML, /<domain includeSubdomains="false">127\.0\.0\.1<\/domain>/);
-  assert.match(DEBUG_NETWORK_SECURITY_CONFIG_XML, /<domain includeSubdomains="false">10\.0\.2\.2<\/domain>/);
-  assert.match(DEBUG_NETWORK_SECURITY_CONFIG_XML, /<domain includeSubdomains="false">10\.0\.3\.2<\/domain>/);
+  assert.match(
+    DEBUG_NETWORK_SECURITY_CONFIG_XML,
+    /<base-config cleartextTrafficPermitted="false">/
+  );
+  assert.match(
+    DEBUG_NETWORK_SECURITY_CONFIG_XML,
+    /<domain includeSubdomains="false">localhost<\/domain>/
+  );
+  assert.match(
+    DEBUG_NETWORK_SECURITY_CONFIG_XML,
+    /<domain includeSubdomains="false">127\.0\.0\.1<\/domain>/
+  );
+  assert.match(
+    DEBUG_NETWORK_SECURITY_CONFIG_XML,
+    /<domain includeSubdomains="false">10\.0\.2\.2<\/domain>/
+  );
+  assert.match(
+    DEBUG_NETWORK_SECURITY_CONFIG_XML,
+    /<domain includeSubdomains="false">10\.0\.3\.2<\/domain>/
+  );
   assert.match(DEBUG_NETWORK_SECURITY_CONFIG_XML, /<debug-overrides>/);
 });
 
@@ -141,7 +172,10 @@ test('SEC-AND-07: backup and data extraction rules exclude all sensitive Android
     assert.match(FULL_BACKUP_RULES_XML, pattern);
     assert.match(DATA_EXTRACTION_RULES_XML, pattern);
   }
-  assert.match(DATA_EXTRACTION_RULES_XML, /<cloud-backup disableIfNoEncryptionCapabilities="true">/);
+  assert.match(
+    DATA_EXTRACTION_RULES_XML,
+    /<cloud-backup disableIfNoEncryptionCapabilities="true">/
+  );
   assert.match(DATA_EXTRACTION_RULES_XML, /<device-transfer>/);
 });
 

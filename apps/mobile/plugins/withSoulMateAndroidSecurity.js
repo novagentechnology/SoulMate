@@ -120,10 +120,7 @@ function writeSoulMateAndroidSecurityResources(androidProjectRoot) {
     path.join(mainXmlDir, 'network_security_config.xml'),
     RELEASE_NETWORK_SECURITY_CONFIG_XML
   );
-  writeXmlFileIdempotent(
-    path.join(mainXmlDir, 'soulmate_backup_rules.xml'),
-    FULL_BACKUP_RULES_XML
-  );
+  writeXmlFileIdempotent(path.join(mainXmlDir, 'soulmate_backup_rules.xml'), FULL_BACKUP_RULES_XML);
   writeXmlFileIdempotent(
     path.join(mainXmlDir, 'soulmate_data_extraction_rules.xml'),
     DATA_EXTRACTION_RULES_XML

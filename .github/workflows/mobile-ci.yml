@@ -1,0 +1,120 @@
+name: Mobile CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: Detect Mobile Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mobile: ${{ steps.filter.outputs.mobile }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Evaluate changed paths
+        id: filter
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE_SHA="${{ github.event.pull_request.base.sha }}"
+            HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || { echo "mobile=true" >> "$GITHUB_OUTPUT"; exit 0; }
+            CHANGED=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" || true)
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD || true)
+          fi
+          if [ -z "$CHANGED" ]; then
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if echo "$CHANGED" | grep -qE '^(apps/mobile/|\.github/workflows/mobile-ci\.yml|contracts/)'; then
+            echo "mobile=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mobile=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  mobile-verify:
+    name: Mobile Quality & Tests
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24.18.0'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - name: Install dependencies cleanly
+        run: npm ci --no-audit --no-fund
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Check Prettier formatting
+        run: npm run format:check
+
+      - name: Run strict TypeScript check
+        run: npm run typecheck
+
+      - name: Run Jest unit tests and security regression suite
+        run: npm test
+
+      - name: Verify Expo dependency compatibility
+        run: npx expo install --check
+
+      - name: Verify Android Hermes bundle export
+        run: npx expo export --platform android --output-dir /tmp/soulmate-android-export
+
+  mobile-ci-gate:
+    name: Mobile CI Gate
+    needs: [changes, mobile-verify]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Evaluate Mobile CI Gate
+        run: |
+          if [ "${{ needs.changes.result }}" != "success" ]; then
+            echo "Change detection failed or was cancelled."
+            exit 1
+          fi
+          if [ "${{ needs.changes.outputs.mobile }}" = "true" ]; then
+            if [ "${{ needs.mobile-verify.result }}" != "success" ]; then
+              echo "Mobile validation failed, was skipped, or was cancelled."
+              exit 1
+            fi
+          else
+            if [ "${{ needs.mobile-verify.result }}" != "skipped" ]; then
+              echo "Unexpected mobile-verify state: ${{ needs.mobile-verify.result }}"
+              exit 1
+            fi
+            echo "No mobile-relevant changes detected; mobile-verify cleanly skipped."
+          fi

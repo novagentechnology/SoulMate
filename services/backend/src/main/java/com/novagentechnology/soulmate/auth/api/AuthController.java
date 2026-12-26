@@ -55,6 +55,8 @@ public class AuthController {
   public record OtpVerifyRequest(
       String phoneE164, String otp, String deviceName, String platform) {}
 
+  public record RefreshRequest(String refreshToken, String deviceId) {}
+
   public record AuthResponse(
       String accessToken, String refreshToken, String userId, String deviceId) {}
 
@@ -127,6 +129,79 @@ public class AuthController {
 
     String accessToken = jwtService.issueAccessToken(user.id(), deviceId, user.roles());
     return ResponseEntity.ok(new AuthResponse(accessToken, refreshToken, user.id(), deviceId));
+  }
+
+  @PostMapping("/token/refresh")
+  public ResponseEntity<AuthResponse> refreshToken(@RequestBody RefreshRequest request) {
+    if (request == null || request.refreshToken() == null || request.deviceId() == null) {
+      throw new IllegalArgumentException("refreshToken and deviceId are required");
+    }
+
+    String presentedHash = sha256Hex(request.refreshToken().trim());
+    Instant now = Instant.now();
+
+    SessionDocument session =
+        sessionRepository
+            .findByRefreshTokenHash(presentedHash)
+            .orElseGet(
+                () -> {
+                  sessionRepository.findAll().stream()
+                      .filter(s -> presentedHash.equals(s.previousTokenHash()))
+                      .findFirst()
+                      .ifPresent(compromised -> revokeFamily(compromised.familyId(), now));
+                  throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "TOKEN_INVALID");
+                });
+
+    if (!"ACTIVE".equals(session.status())
+        || session.expiresAt().isBefore(now)
+        || !request.deviceId().equals(session.deviceId())) {
+      throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "SESSION_REVOKED");
+    }
+
+    byte[] rawRefresh = new byte[32];
+    secureRandom.nextBytes(rawRefresh);
+    String nextRefreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(rawRefresh);
+
+    sessionRepository.save(
+        new SessionDocument(
+            session.id(),
+            session.userId(),
+            session.deviceId(),
+            session.familyId(),
+            sha256Hex(nextRefreshToken),
+            presentedHash,
+            "ACTIVE",
+            now.plusSeconds(30L * 86400L),
+            session.createdAt(),
+            now));
+
+    UserDocument user =
+        userRepository
+            .findById(session.userId())
+            .orElseThrow(
+                () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "USER_MISSING"));
+
+    String accessToken = jwtService.issueAccessToken(user.id(), session.deviceId(), user.roles());
+    return ResponseEntity.ok(
+        new AuthResponse(accessToken, nextRefreshToken, user.id(), session.deviceId()));
+  }
+
+  private void revokeFamily(String familyId, Instant now) {
+    List<SessionDocument> family = sessionRepository.findByFamilyId(familyId);
+    for (SessionDocument s : family) {
+      sessionRepository.save(
+          new SessionDocument(
+              s.id(),
+              s.userId(),
+              s.deviceId(),
+              s.familyId(),
+              s.refreshTokenHash(),
+              s.previousTokenHash(),
+              "REVOKED",
+              s.expiresAt(),
+              s.createdAt(),
+              now));
+    }
   }
 
   private static String sha256Hex(String input) {

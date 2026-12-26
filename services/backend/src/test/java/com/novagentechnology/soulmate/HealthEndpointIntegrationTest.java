@@ -11,7 +11,10 @@ import org.springframework.web.client.RestTemplate;
 
 @SpringBootTest(
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = "management.health.mongodb.enabled=false")
+    properties = {
+      "management.health.mongodb.enabled=false",
+      "management.health.redis.enabled=false"
+    })
 class HealthEndpointIntegrationTest {
 
   @LocalServerPort private int port;

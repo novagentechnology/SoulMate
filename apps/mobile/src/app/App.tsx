@@ -101,7 +101,7 @@ export default function App(): React.JSX.Element {
             MOBILE FOUNDATION BOOTSTRAP
           </Text>
           <Text style={[styles.cardValue, { color: colors.textPrimary }]}>
-            Environment: {mobileConfig.appEnv}
+            Variant: {mobileConfig.appVariant}
           </Text>
         </View>
       </ScrollView>

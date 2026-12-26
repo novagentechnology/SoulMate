@@ -119,9 +119,7 @@ export function loadMobileConfig(
 /**
  * Guard for future backend-dependent features (MOB-010+): requires both endpoints.
  */
-export function requireBackendEndpoints(
-  config: MobileRuntimeConfig
-): ValidatedBackendEndpoints {
+export function requireBackendEndpoints(config: MobileRuntimeConfig): ValidatedBackendEndpoints {
   if (!config.apiBaseUrl || !config.wsUrl) {
     throw new Error(
       'Backend endpoints are not configured. Set EXPO_PUBLIC_API_BASE_URL and EXPO_PUBLIC_WS_URL.'

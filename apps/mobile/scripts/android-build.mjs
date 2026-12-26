@@ -68,7 +68,9 @@ function parseArgs(argv) {
 
 function buildGradleInvocation(options, env) {
   const isWindows = process.platform === 'win32';
-  const gradlew = isWindows ? path.join(androidDir, 'gradlew.bat') : path.join(androidDir, 'gradlew');
+  const gradlew = isWindows
+    ? path.join(androidDir, 'gradlew.bat')
+    : path.join(androidDir, 'gradlew');
 
   const maxWorkers = env.SOULMATE_GRADLE_MAX_WORKERS || '2';
   const heapMb = env.SOULMATE_GRADLE_HEAP_MB || '2048';

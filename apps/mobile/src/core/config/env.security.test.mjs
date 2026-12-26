@@ -4,10 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 
-import {
-  loadMobileConfig,
-  requireBackendEndpoints,
-} from './envValidation.ts';
+import { loadMobileConfig, requireBackendEndpoints } from './envValidation.ts';
 
 test('SEC-ENV-01: Valid authoritative development variant is accepted', () => {
   const cfg = loadMobileConfig('development', {});
@@ -30,10 +27,7 @@ test('SEC-ENV-03: Missing authoritative variant is rejected (fail-closed)', () =
 });
 
 test('SEC-ENV-04: Invalid authoritative variant is rejected', () => {
-  assert.throws(
-    () => loadMobileConfig('staging', {}),
-    /Invalid authoritative appVariant/
-  );
+  assert.throws(() => loadMobileConfig('staging', {}), /Invalid authoritative appVariant/);
 });
 
 test('SEC-ENV-05: Production authoritative variant with development runtime override cannot enable HTTP or WS', () => {
@@ -160,10 +154,7 @@ test('SEC-ENV-14: Missing optional endpoints are handled without breaking welcom
 
 test('SEC-ENV-15: requireBackendEndpoints() rejects missing required endpoints', () => {
   const cfg = loadMobileConfig('development', {});
-  assert.throws(
-    () => requireBackendEndpoints(cfg),
-    /Backend endpoints are not configured/
-  );
+  assert.throws(() => requireBackendEndpoints(cfg), /Backend endpoints are not configured/);
 });
 
 test('SEC-ENV-16: Documented development HTTP and WS endpoints remain usable', () => {
@@ -212,11 +203,15 @@ test('SEC-ENV-18: Runtime env.ts loader wiring binds Constants.expoConfig.extra.
   // Execute actual generated public Expo config for production and verify wiring enforces HTTPS/WSS
   const mobileRoot = path.resolve(import.meta.dirname, '../../..');
   const expoCli = path.join(mobileRoot, 'node_modules', 'expo', 'bin', 'cli');
-  const prodJson = execFileSync(process.execPath, [expoCli, 'config', '--type', 'public', '--json'], {
-    cwd: mobileRoot,
-    env: { ...process.env, APP_VARIANT: 'production', EXPO_NO_TELEMETRY: '1' },
-    encoding: 'utf8',
-  });
+  const prodJson = execFileSync(
+    process.execPath,
+    [expoCli, 'config', '--type', 'public', '--json'],
+    {
+      cwd: mobileRoot,
+      env: { ...process.env, APP_VARIANT: 'production', EXPO_NO_TELEMETRY: '1' },
+      encoding: 'utf8',
+    }
+  );
   const prodExpoConfig = JSON.parse(prodJson);
   assert.equal(prodExpoConfig.extra?.appVariant, 'production');
   assert.throws(

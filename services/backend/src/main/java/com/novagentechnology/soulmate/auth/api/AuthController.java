@@ -145,9 +145,8 @@ public class AuthController {
             .findByRefreshTokenHash(presentedHash)
             .orElseGet(
                 () -> {
-                  sessionRepository.findAll().stream()
-                      .filter(s -> presentedHash.equals(s.previousTokenHash()))
-                      .findFirst()
+                  sessionRepository
+                      .findByPreviousTokenHash(presentedHash)
                       .ifPresent(compromised -> revokeFamily(compromised.familyId(), now));
                   throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "TOKEN_INVALID");
                 });

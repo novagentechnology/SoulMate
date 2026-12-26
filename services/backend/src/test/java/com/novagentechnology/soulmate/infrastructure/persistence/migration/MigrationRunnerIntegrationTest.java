@@ -35,7 +35,7 @@ class MigrationRunnerIntegrationTest {
 
     assertThat(mongoTemplate.findAll(Document.class, "schema_migrations"))
         .extracting(doc -> doc.getString("version"))
-        .containsExactly("V001");
+        .containsExactlyInAnyOrder("V001", "V002");
 
     var users = mongoTemplate.getCollection("users");
     users.insertOne(new Document("phoneE164", "+94770000001").append("phoneHash", "h1"));

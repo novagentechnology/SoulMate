@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { t } from '../../core/i18n';
 import { EmptyState, MAX_CHROME_FONT_SCALE, ScreenContainer, useTheme } from '../../design-system';
 import {
   type AuthenticatedRoute,
@@ -11,10 +12,10 @@ import {
 } from './routes';
 
 const TAB_LABELS: Record<MainTabRoute, string> = {
-  chats: 'Chats',
-  calls: 'Calls',
-  contacts: 'Contacts',
-  settings: 'Settings',
+  chats: t('nav.tab.chats'),
+  calls: t('nav.tab.calls'),
+  contacts: t('nav.tab.contacts'),
+  settings: t('nav.tab.settings'),
 };
 
 export interface AppShellProps {
@@ -35,9 +36,9 @@ function renderAuthenticatedBody(
       return (
         <EmptyState
           testID="shell-chat-detail"
-          title="Conversation"
-          message={`Thread ${top.conversationId}`}
-          actionLabel="Back to chats"
+          title={t('shell.chat.title')}
+          message={t('shell.chat.message', { conversationId: top.conversationId })}
+          actionLabel={t('shell.chat.back')}
           onAction={() => onSelectTab('chats')}
         />
       );
@@ -45,24 +46,24 @@ function renderAuthenticatedBody(
       return (
         <EmptyState
           testID="shell-calls"
-          title="Calls"
-          message="Call history and calling arrive in later milestones."
+          title={t('shell.calls.title')}
+          message={t('shell.calls.message')}
         />
       );
     case 'contacts':
       return (
         <EmptyState
           testID="shell-contacts"
-          title="Contacts"
-          message="Private contact discovery arrives in later milestones."
+          title={t('shell.contacts.title')}
+          message={t('shell.contacts.message')}
         />
       );
     case 'settings':
       return (
         <EmptyState
           testID="shell-settings"
-          title="Settings"
-          message="Account, privacy, and device settings arrive in later milestones."
+          title={t('shell.settings.title')}
+          message={t('shell.settings.message')}
         />
       );
     case 'chats':
@@ -70,8 +71,8 @@ function renderAuthenticatedBody(
       return (
         <EmptyState
           testID="shell-chats"
-          title="Chats"
-          message="No conversations yet. Messaging integration arrives in later milestones."
+          title={t('shell.chats.title')}
+          message={t('shell.chats.message')}
         />
       );
   }
@@ -99,9 +100,9 @@ export function AppShell({
       <ScreenContainer testID={testID ?? 'shell-locked'}>
         <EmptyState
           testID="lock-gate"
-          title="SoulMate is locked"
-          message="Unlock to access your conversations and settings."
-          actionLabel={onUnlockRequest ? 'Unlock' : undefined}
+          title={t('shell.lock.title')}
+          message={t('shell.lock.message')}
+          actionLabel={onUnlockRequest ? t('shell.lock.unlock') : undefined}
           onAction={onUnlockRequest}
         />
       </ScreenContainer>
@@ -114,15 +115,15 @@ export function AppShell({
         {state.publicRoute === 'onboarding' ? (
           <EmptyState
             testID="public-onboarding"
-            title="Private by design"
-            message="Connect through SoulMate once authentication is enabled."
+            title={t('shell.onboarding.title')}
+            message={t('shell.onboarding.message')}
           />
         ) : (
           <EmptyState
             testID="public-welcome"
-            title="SoulMate"
-            message="Beyond Messages."
-            actionLabel="Get started"
+            title={t('brand.name')}
+            message={t('brand.tagline')}
+            actionLabel={t('shell.public.getStarted')}
             onAction={onStartOnboarding}
           />
         )}

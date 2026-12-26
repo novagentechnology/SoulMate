@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import { mobileConfig } from '../core/config/env';
+import { t } from '../core/i18n';
 import { useTheme } from '../design-system';
 import { AppContainer } from './AppContainer';
 
@@ -27,7 +28,7 @@ function WelcomeScreen(): React.JSX.Element {
           <View
             accessible
             accessibilityRole="image"
-            accessibilityLabel="SoulMate emblem"
+            accessibilityLabel={t('brand.emblemLabel')}
             style={[
               styles.badge,
               {
@@ -44,11 +45,11 @@ function WelcomeScreen(): React.JSX.Element {
             accessibilityRole="header"
             style={[typography.display, styles.centeredText, { color: colors.text.primary }]}
           >
-            SoulMate
+            {t('brand.name')}
           </Text>
 
           <Text style={[typography.h2, styles.centeredText, { color: colors.brand.primaryText }]}>
-            Beyond Messages.
+            {t('brand.tagline')}
           </Text>
 
           <Text
@@ -59,7 +60,7 @@ function WelcomeScreen(): React.JSX.Element {
               { color: colors.text.muted },
             ]}
           >
-            Privacy-first real-time communication by NovaGen Technology.
+            {t('brand.subtitle')}
           </Text>
         </View>
 
@@ -77,10 +78,10 @@ function WelcomeScreen(): React.JSX.Element {
           ]}
         >
           <Text style={[typography.label, { color: colors.text.muted }]}>
-            MOBILE FOUNDATION BOOTSTRAP
+            {t('bootstrap.sectionLabel')}
           </Text>
           <Text style={[typography.bodyStrong, { color: colors.text.primary }]}>
-            Variant: {mobileConfig.appVariant}
+            {t('bootstrap.variant', { variant: mobileConfig.appVariant })}
           </Text>
         </View>
       </ScrollView>

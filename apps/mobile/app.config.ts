@@ -86,6 +86,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ],
       './plugins/withSoulMateAndroidSecurity.js',
       './plugins/withSoulMateCmakeObjectPathMax.js',
+      ['expo-secure-store', { configureAndroidBackup: false }],
     ],
     extra: {
       appVariant: variant,

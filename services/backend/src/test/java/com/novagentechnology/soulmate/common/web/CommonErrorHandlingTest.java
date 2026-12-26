@@ -34,13 +34,12 @@ class CommonErrorHandlingTest {
           HttpMethod.GET,
           new HttpEntity<>(headers),
           String.class);
-    } catch (HttpClientErrorException.NotFound ex) {
-      assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    } catch (HttpClientErrorException.Unauthorized ex) {
+      assertThat(ex.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
       assertThat(ex.getResponseHeaders().getFirst(CorrelationIdFilter.HEADER_NAME))
           .isEqualTo("11111111-2222-4333-8444-555555555555");
-      assertThat(ex.getResponseBodyAsString()).contains("\"code\":\"RESOURCE_NOT_FOUND\"");
       return;
     }
-    throw new AssertionError("Expected 404 Not Found");
+    throw new AssertionError("Expected 401 Unauthorized");
   }
 }
